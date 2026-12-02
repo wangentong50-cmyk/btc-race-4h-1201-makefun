@@ -98,6 +98,11 @@ class Bot:
     def qty_for_value(self, price_raw, quote_units):
         """Base qty worth `quote_units` at `price_raw`, rounded up so the value
         the harness checks at the decision close is never below it."""
+        if price_raw <= 0:
+            # A corrupt bar must never crash the bot with a division by zero;
+            # a zero qty means "do not sell this bar", and the trend logic
+            # retries on the next bar.
+            return 0
         num = quote_units * 10 ** (self.qty_scale + self.price_scale)
         den = price_raw * 10 ** self.quote_scale
         return (num + den - 1) // den
